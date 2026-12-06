@@ -61,6 +61,8 @@ public class GatewaySecurityConfig {
                         .pathMatchers("/actuator/health", "/actuator/info").permitAll()
                         .pathMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/refresh").permitAll()
                         .pathMatchers(HttpMethod.POST, "/auth/users").hasRole("ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/auth/users").hasRole("ADMIN")
+                        .pathMatchers(HttpMethod.PUT, "/auth/users/*/role").hasRole("ADMIN")
                         .pathMatchers("/auth/me").authenticated()
                         .pathMatchers(HttpMethod.POST, "/doctors").hasRole("ADMIN")
                         .pathMatchers(HttpMethod.GET, "/doctors", "/doctors/**").authenticated()

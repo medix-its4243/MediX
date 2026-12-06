@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 
 import com.medical.auth.dto.LoginRequest;
 import com.medical.auth.dto.RegisterRequest;
+import com.medical.auth.dto.UpdateRoleRequest;
 import com.medical.auth.entity.AuthUser;
 import com.medical.auth.entity.Role;
 import com.medical.auth.repository.AuthUserRepository;
@@ -50,5 +51,16 @@ class AuthServiceTest {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
                 () -> service.login(new LoginRequest("ada@example.com", "wrong-password")));
         assertEquals(HttpStatus.UNAUTHORIZED, error.getStatusCode());
+    }
+
+    @Test
+    void adminCannotRemoveOwnRole() {
+        AuthUser admin = new AuthUser();
+        admin.setRole(Role.ADMIN);
+        when(users.findById(1L)).thenReturn(Optional.of(admin));
+        AuthService service = new AuthService(users, encoder, tokens);
+        ResponseStatusException error = assertThrows(ResponseStatusException.class,
+                () -> service.updateRole(1L, new UpdateRoleRequest(Role.PATIENT), 1L));
+        assertEquals(HttpStatus.CONFLICT, error.getStatusCode());
     }
 }

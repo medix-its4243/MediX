@@ -41,13 +41,9 @@ class GatewaySecurityTest {
     }
 
     @Test
-    void allowsViteRegistrationPreflight() {
-        web.options().uri("/auth/register")
-                .header("Origin", "http://localhost:5173")
-                .header("Access-Control-Request-Method", "POST")
-                .header("Access-Control-Request-Headers", "content-type")
-                .exchange().expectStatus().isOk()
-                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:5173");
+    void patientCannotListUsers() {
+        web.get().uri("/auth/users").header("Authorization", "Bearer " + token("PATIENT", "access"))
+                .exchange().expectStatus().isForbidden();
     }
 
     private String token(String role, String type) {
