@@ -120,5 +120,4 @@ curl -X POST http://localhost:8080/invoices/1/pay -H 'X-User-Role: STAFF'
 ```
 
 Replace IDs with returned IDs and the linked patient's actual `userId`. Confirm an incomplete appointment and repeat payment return 409, another patient receives 403, and a PATIENT doctor write receives 403. The header examples exercise development checks and do not demonstrate JWT authentication.
-
-See [COMMIT_MESSAGES.md](COMMIT_MESSAGES.md) for 15 proposed conventional commit messages. No commits or authorship dates are created automatically.
+ 
