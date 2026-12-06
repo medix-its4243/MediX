@@ -62,6 +62,8 @@ public class AuthSecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/refresh").permitAll()
                         .requestMatchers("/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/users").hasRole(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.GET, "/auth/users").hasRole(Role.ADMIN.name())
+                        .requestMatchers(HttpMethod.PUT, "/auth/users/*/role").hasRole(Role.ADMIN.name())
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(converter)))
                 .build();

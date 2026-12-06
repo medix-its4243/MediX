@@ -5,10 +5,12 @@ import com.medical.auth.dto.LoginRequest;
 import com.medical.auth.dto.RegisterRequest;
 import com.medical.auth.dto.TokenResponse;
 import com.medical.auth.dto.UserResponse;
+import com.medical.auth.dto.UpdateRoleRequest;
 import com.medical.auth.entity.AuthUser;
 import com.medical.auth.entity.Role;
 import com.medical.auth.repository.AuthUserRepository;
 import java.util.Locale;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,6 +37,23 @@ public class AuthService {
     @Transactional
     public UserResponse createByAdmin(CreateUserRequest request) {
         return create(request.email(), request.password(), request.role());
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserResponse> listUsers() {
+        return users.findAll().stream().map(UserResponse::from).toList();
+    }
+
+    @Transactional
+    public UserResponse updateRole(Long id, UpdateRoleRequest request, Long actorId) {
+        AuthUser user = users.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (id.equals(actorId) && request.role() != Role.ADMIN)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You cannot remove your own ADMIN role");
+        if (user.getRole() == Role.ADMIN && request.role() != Role.ADMIN && users.countByRole(Role.ADMIN) <= 1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "The last ADMIN cannot be changed");
+        user.setRole(request.role());
+        return UserResponse.from(users.save(user));
     }
 
     private UserResponse create(String email, String password, Role role) {

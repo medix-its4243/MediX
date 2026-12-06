@@ -16,6 +16,8 @@ Spring Boot microservice project based on the Medical Management System project 
 
 ## Build and run
 
+An ADMIN can manage login accounts at `GET /auth/users`, `POST /auth/users`, and `PUT /auth/users/{id}/role`. The separate React frontend shows a Users screen only to ADMIN accounts; create a DOCTOR login there before adding its doctor profile. Role changes take effect after the affected user signs in again or refreshes their token. Existing access tokens remain valid until their one-hour expiry.
+
 The React frontend lives in the sibling `MediX-frontend` project. Start this backend with `docker compose up -d --build`, then start the frontend from `../MediX-frontend` with its own `docker compose up -d --build`. The frontend is available at `http://localhost:3000` and connects to this backend gateway on port 8080.
 
 Requirements: Java 21, Maven 3.9, PostgreSQL 16, and Kafka; or Docker and Docker Compose for the full stack.
